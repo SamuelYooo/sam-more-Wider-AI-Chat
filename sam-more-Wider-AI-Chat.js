@@ -1,0 +1,656 @@
+// ==UserScript==
+// @name         sam-more-Wider-AI-Chat
+// @name:zh-CN   更宽的AI对话窗口↔️
+// @namespace    sam-more-Wider-AI-Chat
+// @version      0.0.1
+// @description  Make the AI chat dialog window wider for ChatGPT/Claude/Kimi/Tongyi/Qwen/ChatGLM/Tiangong/Deepseek/Gemini/Tencent Yuanbao/grok/Doubao/LongCat/Minimax/Baidu/Dangbei/Stepfun/Wenxiaobai/Xiaoyi/HuggingFace/Wukong
+// @description:zh-CN 使 ChatGPT/Claude/Kimi/通义/千问/智谱GLM/天工/Deepseek/Gemini/腾讯元宝/grok/豆包/美团龙猫/Minimax/文心一言/当贝AI/阶跃/文小白/华为小艺/HuggingFace/小悟空 中的AI对话窗口更宽。* 特别优化极光新标签页网站盒子
+// @author       SamuelYooo
+// @match        http*://chatgpt.com/c/*
+// @match        http*://chatgpt.com/*
+// @match        http*://new.oaifree.com/*
+// @match        https://shared.oaifree.com/*
+// @match        http*://www.aicnn.cn/oaifree/*
+// @match        http*://chat.aicnn.xyz/*
+// @match        http*://plus.aivvm.com/*
+// @match        http*://kimi.moonshot.cn/chat/*
+// @match        http*://kimi.moonshot.cn/*
+// @match        https://www.kimi.com/*
+// @match        http*://tongyi.aliyun.com/qianwen*
+// @match        https://chat.qwen.ai/*
+// @match        https://www.tiangong.cn/*
+// @match        http*://chatglm.cn/*
+// @match        https://claude.ai/*
+// @match        https://chat.deepseek.com/*
+// @include      https://*claude*/*
+// @match        https://chat.kelaode.ai/*
+// @match        https://gemini.google.com/*
+// @match        https://grok.com/*
+// @match        https://yuanbao.tencent.com/*
+// @match        https://www.doubao.com/*
+// @match        https://longcat.chat/*
+// @match        https://agent.minimaxi.com/*
+// @match        https://chat.baidu.com/*
+// @match        https://comate.baidu.com/zh/chat*
+// @match        https://ai.dangbei.com/chat*
+// @match        https://chat.stepfun.com/chats*
+// @match        https://www.wenxiaobai.com/*
+// @match        https://xiaoyi.huawei.com/chat*
+// @match        https://huggingface.co/chat/*
+// @match        https://wukong.com/chat*
+// @icon     data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiByeD0iNSIgcnk9IjUiIGZpbGw9IiM2YmIiLz4KICA8cGF0aCBkPSJtMTcgMTMuNyA0LTQtNC00bS0xMCA4LTQtNCA0LTRtMTMuOTk5IDMuODI1SDMuMjE1Ii8+CiAgPHBhdGggZD0iTTE5IDE2aC0yLjVhLjk5LjkgMCAwIDAtLjc3NS4zNzVsLTIuOSAzLjY1Yy0uNC41LTEuMTYyLjUtMS41NjMgMGwtMi45MjUtMy42NUEuOTkuOSAwIDAgMCA3LjUgMTZINWMtMS42NjMgMC0zLTEuMzM4LTMtM1Y2YzAtMS42NjIgMS4zNS0zIDMtM2gxNGEzIDMgMCAwIDEgMyAzdjdjMCAxLjY2Mi0xLjM1IDMtMyAzWiIgZmlsbC1vcGFjaXR5PSIuMTYiIHN0cm9rZT0iI0VFRSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIvPgo8L3N2Zz4K
+// @license      AGPL-v3.0
+// @grant        GM_addStyle
+// @downloadURL  https://raw.githubusercontent.com/SamuelYooo/sam-more-Wider-AI-Chat/main/sam-more-Wider-AI-Chat.js
+// @updateURL    https://raw.githubusercontent.com/SamuelYooo/sam-more-Wider-AI-Chat/main/sam-more-Wider-AI-Chat.js
+// ==/UserScript==
+
+(function() {
+
+  var limit_anser_height = false;
+
+  function addCommonWideStyle(siteName, includeRootShell, options = {}) {
+    const widthVar = `--${siteName}-dynamic-width`;
+    const gutterVar = `--${siteName}-horizontal-gutter`;
+    const rootShellSelectors = includeRootShell ? `
+    #root,
+    #app,` : "";
+    const centerShellSelectors = includeRootShell ? `
+    #root,
+    #app,` : "";
+    const centeringStyle = options.centerContent ? `
+
+    main,
+    main > div,${centerShellSelectors}
+    [class*="chat"],
+    [class*="conversation"],
+    [class*="message-list"],
+    [class*="input"] {
+      margin-inline: auto !important;
+    }
+    ` : "";
+
+    GM_addStyle(`
+    :root {
+      ${widthVar}: min(calc(100vw - 40px), 2000px) !important;
+      ${gutterVar}: clamp(16px, 3vw, 40px) !important;
+    }
+
+    html,
+    body {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    main,
+    main > div,${rootShellSelectors}
+    div:has(> textarea),
+    div:has(> div > textarea),
+    div:has(> [contenteditable="true"]),
+    [class*="chat"],
+    [class*="conversation"],
+    [class*="message-list"],
+    [class*="input"] {
+      width: min(calc(100% - (var(${gutterVar}) * 2)), var(${widthVar})) !important;
+      max-width: var(${widthVar}) !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    textarea,
+    [contenteditable="true"],
+    .ProseMirror {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    main article,
+    main [class*="message"],
+    main [class*="markdown"],
+    main [class*="answer"],
+    main [class*="content"],
+    #root [class*="message"],
+    #root [class*="markdown"],
+    #root [class*="answer"],
+    #root [class*="content"] {
+      width: min(calc(100% - (var(${gutterVar}) * 2)), var(${widthVar})) !important;
+      max-width: var(${widthVar}) !important;
+      min-width: 0 !important;
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+    }
+
+    main pre,
+    main code,
+    #root pre,
+    #root code {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      white-space: pre-wrap !important;
+    }
+
+    #root,
+    #app,
+    [data-testid="root"],
+    [class*="layout"],
+    [class*="container"] {
+      min-width: 0 !important;
+    }
+    ${centeringStyle}
+    `);
+  }
+
+  if ( /kimi.moonshot.cn|www.kimi.com/.test(location.href) ) {
+    console.log("kimi");
+    GM_addStyle(`
+    div[data-testid]  div[data-index]  div.MuiBox-root {
+      max-width: 100% !important;
+    }
+    #app div.chat-editor {
+      max-width: calc(100% - 50px);
+    }
+
+    div[class^=mainContent] div.MuiBox-root > div[class^=chatBottom_]
+     {
+      max-width: calc(100% - 50px);
+    }
+    div.chat-detail-main div.chat-content-container > div.chat-content-list {
+      max-width: calc(100% - 50px);
+    }
+    div.history-modal-container div.history-modal-list {
+      max-width: 90%;
+    }
+
+    #scroll-list div[class^=chatItemBox_].MuiBox-root {
+      max-width: 100%;
+    }
+    #root > div > div[class*=mainContent] > div[class*=layoutContent] > div.MuiBox-root > div.MuiBox-root[class*=homepage] > div.MuiContainer-root.MuiContainer-maxWidthMd {
+      max-width: calc(100% - 100px);
+    }
+    div.MuiBox-root[class^=homepage] div[class^=mainContent] div[class^=chatInput_ ] div[class^=inputInner_] div[class^=editor] {
+      max-height: 600px;
+    }
+    `);
+
+    if (limit_anser_height) {
+      GM_addStyle(`
+        div[class^=mainContent] div[class^=chatInput_ ] div[class^=inputInner_] div[class^=editor] {      max-height: 400px;    }
+      `);
+    }
+  } else if ( /chat.deepseek.com/.test(location.href) ) {
+    console.log("deepseek");
+    GM_addStyle(`
+    :root {
+      --deepseek-dynamic-width: min(calc(100vw - 40px), 2000px) !important;
+      --message-list-max-width: var(--deepseek-dynamic-width) !important;
+    }
+
+    div:has( > #latest-context-divider) {
+      width: 95% !important;
+      max-width: var(--deepseek-dynamic-width) !important;
+    }
+    div:has( > div > #chat-input) {
+      width: 95% !important;
+      max-width: var(--deepseek-dynamic-width) !important;
+    }
+    #chat-input {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+    #root > div > div.d4850e57 > div.d7ae46fd > div.ad902ce3 {
+      max-width: var(--deepseek-dynamic-width) !important;
+    }
+    #root > div > div.c3ecdb44 > div.f2eea526 > div > div > div.a2f8e4bb {
+      max-width: var(--deepseek-dynamic-width) !important;
+    }
+
+    #root > div > div.c3ecdb44 > div.f2eea526 > div > div > div.a2f8e4bb > div.aaff8b8f.eb830e32 > div > div > div.fad49dec {
+      max-height: 50vh;
+    }
+    #root main,
+    #root [class*="message"],
+    #root [class*="markdown"],
+    #root [class*="answer"],
+    #root [class*="content"] {
+      max-width: var(--deepseek-dynamic-width) !important;
+    }
+    #root [class*="markdown"],
+    #root [class*="message"],
+    #root [class*="answer"] {
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+    }
+    #root pre,
+    #root code {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      white-space: pre-wrap !important;
+    }
+    `);
+
+    if (limit_anser_height) {
+      GM_addStyle(`
+      #root > div > div > div:nth-child(2) > div > div > div > div > div > div {
+        max-height: 600px;
+        overflow-y: auto;
+      }`);
+    }
+  } else if ( /tongyi.aliyun.com|chat.qwen.ai/.test(location.href) ) {
+    console.log("tongyi/qwen");
+    GM_addStyle(`
+    :root {
+      --qwen-dynamic-width: min(calc(100vw - 40px), 2000px) !important;
+      --tongyi-chat-max-width: var(--qwen-dynamic-width) !important;
+    }
+
+    div[class^=mainContent] div[class^=questionItem--] {
+      width:90% !important;
+      max-width: var(--qwen-dynamic-width) !important;
+    }
+    div[class^=mainContent] div[class^=answerItem--] {
+      width:90% !important;
+      max-width: var(--qwen-dynamic-width) !important;
+    }
+    div[class^=mainContent] div[class^=inputOutWrap--] {
+      width:90% !important;
+      max-width: var(--qwen-dynamic-width) !important;
+    }
+
+    main,
+    main > div,
+    #root,
+    #app,
+    [class*="chat"],
+    [class*="conversation"],
+    [class*="message-list"],
+    [class*="input"] {
+      max-width: var(--qwen-dynamic-width) !important;
+    }
+
+    textarea,
+    [contenteditable="true"],
+    .ProseMirror {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    main article,
+    main [class*="message"],
+    main [class*="markdown"],
+    main [class*="answer"],
+    main [class*="content"],
+    #root [class*="message"],
+    #root [class*="markdown"],
+    #root [class*="answer"],
+    #root [class*="content"] {
+      max-width: var(--qwen-dynamic-width) !important;
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+    }
+
+    main pre,
+    main code,
+    #root pre,
+    #root code {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      white-space: pre-wrap !important;
+    }
+    `);
+  } else if ( /www.tiangong.cn/.test(location.href) ) {
+    console.log("tiangong");
+    GM_addStyle(`
+    #app > div > div > main > div.overflow-y-scroll.w-full > div.search-content.relative.flex.w-full.flex-row.justify-center {
+      max-width:  calc(100% - 100px);
+      --search-max-width: calc(100% - 100px);
+    }
+    #app > div > div > main > div.overflow-y-scroll.w-full > div.search-content.relative.flex.w-full.flex-row.justify-center > label.w-full.cursor-default.select-auto {
+      max-width: calc(100% - 100px);
+      --search-max-width: calc(100% - 100px);
+    }
+    label.w-full {
+      max-width: calc(100% - 100px);
+      --search-max-width: calc(100% - 100px);
+    }
+    :root {
+      --search-max-width: calc(100% - 100px);
+    }`);
+  } else if (/chatglm.cn/.test(location.href)) {
+    console.log("chatglm");
+    GM_addStyle(`
+    :root {
+      --chatglm-dynamic-width: min(calc(100vw - 40px), 2000px) !important;
+    }
+
+    div.conversation-inner.dialogue >  div.conversation-list.detail > div.item.conversation-item {
+      max-width: var(--chatglm-dynamic-width) !important;
+    }
+    .markdown-body.md-body {
+      max-width: var(--chatglm-dynamic-width) !important;
+    }
+
+    main,
+    main > div,
+    #app,
+    div:has(> textarea),
+    div:has(> div > textarea),
+    div:has(> [contenteditable="true"]),
+    [class*="chat"],
+    [class*="conversation"],
+    [class*="message-list"],
+    [class*="input"] {
+      max-width: var(--chatglm-dynamic-width) !important;
+    }
+
+    textarea,
+    [contenteditable="true"],
+    .ProseMirror {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    main article,
+    main [class*="message"],
+    main [class*="markdown"],
+    main [class*="answer"],
+    main [class*="content"],
+    .markdown-body.md-body {
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+    }
+
+    main pre,
+    main code,
+    .markdown-body pre,
+    .markdown-body code {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      white-space: pre-wrap !important;
+    }
+    `);
+  } else if (/gemini.google.com/.test(location.href)) {
+    console.log("gemini");
+    GM_addStyle(`
+    #chat-history > infinite-scroller > div {
+      max-width: calc(100% - 20px);
+    }
+    #app-root > main > side-navigation-v2 > bard-sidenav-container > bard-sidenav-content > div > div > div.content-container > chat-window > div.chat-container.ng-star-inserted > div.bottom-container.response-optimization.ng-star-inserted {
+      max-width: calc(100% - 20px);
+    }
+    #app-root > main > side-navigation-v2 > bard-sidenav-container > bard-sidenav-content > div > div > div.content-container > chat-window > div.chat-container.ng-star-inserted > div.bottom-container.response-optimization.ng-star-inserted > div.input-area-container.ng-star-inserted {
+      max-width: calc(100% - 20px);
+    }`);
+
+  } else if (/grok.com/.test(location.href)) {
+    console.log("grok.com");
+    GM_addStyle(`
+    :root {
+      --grok-dynamic-width: min(calc(100vw - 40px), 2000px) !important;
+    }
+
+    main div.relative.w-full.flex.flex-col.items-center > div.w-full.max-w-3xl.flex.flex-col {
+       max-width: var(--grok-dynamic-width) !important;
+    }
+    main div.flex.flex-col.items-center > div.flex.flex-col-reverse.items-center > form.bottom-0.w-full.items-center.justify-center > div.justify-center.w-full {
+       max-width: var(--grok-dynamic-width) !important;
+    }
+    .max-w-3xl  {
+      width:95% !important;
+      max-width:96% !important;
+    }
+    div.absolute.mx-auto.z-50 {
+      max-width: var(--grok-dynamic-width) !important;
+    }
+    div.absolute.mx-auto.z-50 .duration-100.relative.w-full {
+      max-width: var(--grok-dynamic-width) !important;
+    }
+    main,
+    main > div,
+    div:has(> textarea),
+    div:has(> div > textarea),
+    div:has(> [contenteditable="true"]),
+    [class*="chat"],
+    [class*="conversation"],
+    [class*="message-list"],
+    [class*="input"] {
+      max-width: var(--grok-dynamic-width) !important;
+    }
+    textarea,
+    [contenteditable="true"],
+    .ProseMirror {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+    main article,
+    main [class*="message"],
+    main [class*="markdown"],
+    main [class*="answer"],
+    main [class*="content"] {
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+    }
+    main pre,
+    main code {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      white-space: pre-wrap !important;
+    }
+   `);
+
+  } else if (/yuanbao.tencent.com/.test(location.href)) {
+    console.log("yuanbao");
+    GM_addStyle(`
+    :root {
+      --yuanbao-dynamic-width: min(calc(100vw - 40px), 2000px) !important;
+      --hunyuan-chat-list-max-width: var(--yuanbao-dynamic-width) !important;
+    }
+
+    main,
+    main > div,
+    [class*="chat"],
+    [class*="conversation"],
+    [class*="message-list"],
+    [class*="input"] {
+      max-width: var(--yuanbao-dynamic-width) !important;
+    }
+
+    textarea,
+    [contenteditable="true"],
+    .ProseMirror {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    [class*="message"],
+    [class*="markdown"],
+    [class*="answer"],
+    [class*="content"] {
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+    }
+
+    pre,
+    code {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      white-space: pre-wrap !important;
+    }
+    `);
+  } else if (/www.doubao.com/.test(location.href)) {
+    console.log("doubao - 修复颜色和换行问题");
+    GM_addStyle(`
+    /* 1. 定义全局动态宽度变量和颜色变量 */
+    :root {
+      --doubao-dynamic-width: min(calc(100vw - 40px), 2000px) !important;
+      --receive-bg-color: #E6F4EA !important; /* 淡绿色 */
+      --receive-border-color: #B2F0C6 !important;
+      --send-bg-color: #F0F8FF !important; /* 淡蓝色 (护眼) */
+      --send-border-color: #D6E4FF !important;
+    }
+
+    /* 2. 应用到整个聊天页面的居中容器 */
+    .container-SrVXPg {
+      --center-content-max-width: var(--doubao-dynamic-width) !important;
+    }
+
+    /* 3. 关键: 调整消息块的布局和样式 */
+    /* 3.1 接收消息 */
+    /* 使用更精确的选择器，定位到消息块的最外层flex容器 */
+    div[data-testid="receive_message"] > div.flex.flex-col.flex-grow {
+      align-self: flex-start !important; /* 左对齐 */
+      max-width: 95% !important; /* 最大宽度95% */
+    }
+    /* 为接收消息的气泡设置样式 */
+    div[data-testid="receive_message"] .container-QQkdo4 {
+      background-color: var(--receive-bg-color) !important;
+      border: 1px solid var(--receive-border-color) !important;
+      border-radius: 12px !important; /* 圆润的边角 */
+      padding: 12px 16px !important;
+    }
+
+    /* 3.2 发送消息 */
+    /* 使用更精确的选择器 */
+    div[data-testid="send_message"] > div.flex.flex-col.flex-grow {
+      align-self: flex-start !important; /* 左对齐 */
+      max-width: 95% !important; /* 最大宽度95% */
+    }
+    /* 为发送消息的气泡设置样式 */
+    div[data-testid="send_message"] .container-QQkdo4 {
+      background-color: var(--send-bg-color) !important; /* 淡蓝色 */
+      border: 1px solid var(--send-border-color) !important;
+      border-radius: 12px !important;
+      padding: 12px 16px !important;
+    }
+
+    /* 4. 文字编辑窗口 */
+    #chat-route-layout {
+      --content-max-width: var(--doubao-dynamic-width) !important;
+      --chat-area-max-width: var(--doubao-dynamic-width) !important;
+    }
+    .chat-input-container,
+    .input-container,
+    .ProseMirror {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+    `);
+  } else if (/longcat.chat/.test(location.href)) {
+    console.log("longcat");
+    addCommonWideStyle("longcat", true, { centerContent: true });
+  } else if (/agent.minimaxi.com/.test(location.href)) {
+    console.log("minimax");
+    addCommonWideStyle("minimax", true);
+  } else if (/chat.baidu.com|comate.baidu.com/.test(location.href)) {
+    console.log("baidu chat/comate");
+    addCommonWideStyle("baidu-chat", true);
+  } else if (/ai.dangbei.com/.test(location.href)) {
+    console.log("dangbei ai");
+    addCommonWideStyle("dangbei", true);
+  } else if (/chat.stepfun.com/.test(location.href)) {
+    console.log("stepfun");
+    addCommonWideStyle("stepfun", true);
+  } else if (/www.wenxiaobai.com/.test(location.href)) {
+    console.log("wenxiaobai");
+    addCommonWideStyle("wenxiaobai", true);
+  } else if (/xiaoyi.huawei.com/.test(location.href)) {
+    console.log("xiaoyi");
+    addCommonWideStyle("xiaoyi", true);
+  } else if (/wukong.com\/chat/.test(location.href)) {
+    console.log("wukong");
+    addCommonWideStyle("wukong", true);
+  } else if (/huggingface.co\/chat/.test(location.href)) {
+    console.log("huggingface");
+    addCommonWideStyle("huggingface", true);
+  } else {
+    console.log("chatgpt/claude");
+
+    const chatWiderStyle = `
+    .xl\\:max-w-\\[48rem\\] {
+      width:95% !important;
+      max-width:96% !important;
+    }
+    div.mx-auto.md:max-w-3xl {
+      max-width: calc(100% - 10px);
+    }
+    div.mx-auto.flex {
+      max-width: calc(100% - 10px);
+    }
+    div.ProseMirror.break-words.ProseMirror-focused {
+      max-width:100%;
+    }
+    body > div.flex.min-h-screen.w-full div.flex.flex-col div.flex.gap-2 div.mt-1.max-h-96.w-full.overflow-y-auto.break-words > div.ProseMirror.break-words{
+      max-width:90%;
+    }
+
+    body > div.flex.min-h-screen.w-full > div > main > div.top-5.z-10.mx-auto.w-full.max-w-2xl.md{
+      max-width:100%;
+    }
+
+    body > div.flex.min-h-screen.w-full > div > main > div.mx-auto.w-full.max-w-2xl.px-1.md {
+      max-width:100%;
+    }
+    body > div.flex.min-h-screen.w-full > div > main.max-w-7xl {
+      max-width: 90rem;
+    }
+    main > div.composer-parent  article > div.text-base > div.mx-auto {
+      max-width: 95%;
+    }
+    main article > div.text-base > div.mx-auto {
+      max-width: 95%;
+    } `;
+
+    if (limit_anser_height) {
+      GM_addStyle(`
+    pre > div.rounded-md > div.overflow-y-auto {
+      max-height: 50vh;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #aaaa #1111;
+    }
+    .code-block__code {
+      max-height: 50vh;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #aaaa #1111;
+    }
+    pre > div.rounded-md > div.overflow-y-auto ::-webkit-scrollbar-track {
+      background: #1111;
+    }
+    pre > div.rounded-md > div.overflow-y-auto ::-webkit-scrollbar-thumb {
+      background: #aaaa;
+    }
+    pre > div.rounded-md > div.overflow-y-auto ::-webkit-scrollbar-thumb:hover {
+      background: #0008;
+    }
+    `);
+    }
+
+    GM_addStyle(chatWiderStyle);
+
+    enhanceAddStyle();
+
+    function enhanceAddStyle(setStyle) {
+      const chat = document.querySelector("main > div.composer-parent  article > div.text-base > div.mx-auto");
+      if (chat) {
+        if( window.getComputedStyle(chat).maxWidth != '95%') {
+          GM_addStyle(chatWiderStyle);
+        }
+      } else {
+        setTimeout(enhanceAddStyle, 1100);
+      }
+    }
+
+    function link_addhref() {
+      document.querySelectorAll('div[data-message-id] a[rel="noreferrer"]').forEach(function(item) {
+        if(!item.href){
+          item.href = item.innerText;
+          item.target = "_blank"
+        }
+      });
+      setTimeout(link_addhref, 1800);
+    }
+    link_addhref();
+
+  }
+
+})();
