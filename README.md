@@ -1,10 +1,18 @@
 # sam-more-Wider-AI-Chat
 
+[![Install](https://img.shields.io/badge/Install-Userscript-2ea44f?style=flat-square)](https://raw.githubusercontent.com/SamuelYooo/sam-more-Wider-AI-Chat/main/sam-more-Wider-AI-Chat.js)
+[![License](https://img.shields.io/badge/License-AGPL--3.0-blue?style=flat-square)](./LICENSE)
+[![Last Commit](https://img.shields.io/github/last-commit/SamuelYooo/sam-more-Wider-AI-Chat?style=flat-square)](https://github.com/SamuelYooo/sam-more-Wider-AI-Chat/commits/main)
+
 让常见 AI 聊天网站的对话区域更宽，减少窄列换行，提升阅读和输入体验。
 
 当前额外适配：
 - 极光新标签页网站盒子中的内嵌 AI 聊天窗口
 - LongCat 在网站盒子中的居中与对称留白
+
+## 预览
+
+![sam-more-Wider-AI-Chat 预览图](./assets/preview.svg)
 
 ## 功能
 
@@ -55,6 +63,10 @@ https://raw.githubusercontent.com/SamuelYooo/sam-more-Wider-AI-Chat/main/sam-mor
   `https://raw.githubusercontent.com/SamuelYooo/sam-more-Wider-AI-Chat/main/sam-more-Wider-AI-Chat.js`
 - 更新地址：
   `https://raw.githubusercontent.com/SamuelYooo/sam-more-Wider-AI-Chat/main/sam-more-Wider-AI-Chat.js`
+
+## 更新日志
+
+详细记录见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ## 开发
 
