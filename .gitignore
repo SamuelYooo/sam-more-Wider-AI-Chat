@@ -1,2 +1,4 @@
 .omx/
 .tmp/
+.playwright-mcp/
+probe-results.json

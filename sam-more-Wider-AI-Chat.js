@@ -2,7 +2,7 @@
 // @name         sam-more-Wider-AI-Chat
 // @name:zh-CN   更宽的AI对话窗口↔️
 // @namespace    sam-more-Wider-AI-Chat
-// @version      0.0.1
+// @version      0.0.2
 // @description  Make the AI chat dialog window wider for ChatGPT/Claude/Kimi/Tongyi/Qwen/ChatGLM/Tiangong/Deepseek/Gemini/Tencent Yuanbao/grok/Doubao/LongCat/Minimax/Baidu/Dangbei/Stepfun/Wenxiaobai/Xiaoyi/HuggingFace/Wukong
 // @description:zh-CN 使 ChatGPT/Claude/Kimi/通义/千问/智谱GLM/天工/Deepseek/Gemini/腾讯元宝/grok/豆包/美团龙猫/Minimax/文心一言/当贝AI/阶跃/文小白/华为小艺/HuggingFace/小悟空 中的AI对话窗口更宽。* 特别优化极光新标签页网站盒子
 // @author       SamuelYooo
@@ -58,14 +58,33 @@
     const centerShellSelectors = includeRootShell ? `
     #root,
     #app,` : "";
+    // 注意：选择器尽量收紧，避免误伤侧栏/导航。
+    //   - 用 [class*="chat-panel"] / [class*="chat-container"] / [class*="chat-main"]
+    //     代替裸的 [class*="chat"]（后者会命中 chat-aside / chat-header 等）。
+    //   - [class*="message-list"] 保持不变，本身就够精确。
+    //   - [class*="input"] 收紧为 [class*="chat-input"] / [class*="message-input"]
+    //     / [class*="chat-editor"]，避免命中登录表单 / 搜索框 / 文件上传。
+    const chatPanelSelectors = `
+    [class*="chat-panel"],
+    [class*="chat-container"],
+    [class*="chat-main"],
+    [class*="chat-body"],
+    [class*="chat-content"],
+    [class*="chat-window"],
+    [class*="conversation-list"],
+    [class*="conversation-container"],
+    [class*="conversation-main"],
+    [class*="message-list"]`;
+    const chatInputSelectors = `
+    [class*="chat-input"],
+    [class*="message-input"],
+    [class*="chat-editor"]`;
     const centeringStyle = options.centerContent ? `
 
     main,
     main > div,${centerShellSelectors}
-    [class*="chat"],
-    [class*="conversation"],
-    [class*="message-list"],
-    [class*="input"] {
+    ${chatPanelSelectors},
+    ${chatInputSelectors} {
       margin-inline: auto !important;
     }
     ` : "";
@@ -87,10 +106,8 @@
     div:has(> textarea),
     div:has(> div > textarea),
     div:has(> [contenteditable="true"]),
-    [class*="chat"],
-    [class*="conversation"],
-    [class*="message-list"],
-    [class*="input"] {
+    ${chatPanelSelectors},
+    ${chatInputSelectors} {
       width: min(calc(100% - (var(${gutterVar}) * 2)), var(${widthVar})) !important;
       max-width: var(${widthVar}) !important;
       min-width: 0 !important;
@@ -539,10 +556,115 @@
     addCommonWideStyle("longcat", true, { centerContent: true });
   } else if (/agent.minimaxi.com/.test(location.href)) {
     console.log("minimax");
-    addCommonWideStyle("minimax", true);
+    // minimax (agent.minimaxi.com) 全部用 Tailwind 工具类，没有任何
+    // chat/input/message substring，通用 addCommonWideStyle 完全命中不到。
+    // 页面布局：260px 侧栏 (absolute inset-y-0 left-0 ... flex-shrink-0)
+    //           + 主面板 (relative flex min-h-0 min-w-0 flex-1 flex-col)
+    // 主面板内部有个 max-w-[768px] 的内容栏，ProseMirror 输入框为
+    // `.tiptap.ProseMirror.rich-text-editor`。
+    GM_addStyle(`
+    /* 1. 主面板：去掉原来的 768px 上限，撑满除侧栏外的可用宽度 */
+    .relative.flex.min-h-0.min-w-0.flex-1.flex-col {
+      width: calc(100vw - 260px) !important;
+      max-width: min(calc(100vw - 40px), 2000px) !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+    .relative.flex.h-full.min-w-0.flex-1.flex-col,
+    .relative.h-full.overflow-y-auto.\[scrollbar-gutter\\:stable\] {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    /* 2. 主面板里的内容栏：去掉 768px 硬上限 */
+    .flex.w-full.relative.z-\\[2\\].max-w-\\[768px\\] {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    /* 3. 输入框（ProseMirror tiptap 编辑器）撑满 */
+    .tiptap.ProseMirror.rich-text-editor {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    /* 4. 长内容换行 */
+    .tiptap.ProseMirror,
+    .ProseMirror {
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+    }
+
+    /* 5. 防止侧栏被误伤：明确限制侧栏最大宽度 */
+    .absolute.inset-y-0.left-0.z-\\[70\\].flex-shrink-0,
+    .flex.flex-col.bg-bg_grouped_secondary.overflow-hidden.z-50.relative.select-none {
+      max-width: 260px !important;
+      width: 260px !important;
+      flex-shrink: 0 !important;
+    }
+    `);
   } else if (/chat.baidu.com|comate.baidu.com/.test(location.href)) {
     console.log("baidu chat/comate");
-    addCommonWideStyle("baidu-chat", true);
+    // chat.baidu.com 使用 CSS Modules 命名（_chat-aside-header_xxx_、
+    // _chat-container-wrapper_xxx_、chat-input-home 等），通用 addCommonWideStyle
+    // 中 [class*="chat"] / [class*="input"] 会把侧栏 (chat-aside-container, ~200px)
+    // 强拉到全宽，导致主面板被挤窄、页面变形。这里单独写规则，只放宽右侧
+    // 主面板与输入区，绝不动 html/body/侧栏。
+    GM_addStyle(`
+    /* 1. 整个聊天主面板（右侧）：填满除侧栏外的可用宽度 */
+    [class*="_chat-container-wrapper_"] {
+      width: calc(100vw - 200px) !important;
+      max-width: min(calc(100vw - 40px), 2000px) !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    /* 2. 内部内容层也放宽到容器宽度 */
+    [class*="_chat-container-main-wrapper_"] {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    /* 3. 输入区与输入内框 */
+    [class*="_new-input-wrapper_"],
+    .chat-input-home,
+    .chat-input-background,
+    .input-root {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    /* 4. 输入框内编辑区域 */
+    .chat-input-home textarea,
+    .chat-input-home [contenteditable="true"],
+    .chat-input-home .ProseMirror {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    /* 5. 消息与 markdown 内容：只放开换行，不强制宽度（容器已撑满） */
+    [class*="_chat-container_"] pre,
+    [class*="_chat-container_"] code,
+    [class*="_chat-container_"] [class*="message"],
+    [class*="_chat-container_"] [class*="markdown"],
+    [class*="_chat-container_"] [class*="answer"],
+    [class*="_chat-container_"] [class*="content"] {
+      max-width: 100% !important;
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+    }
+
+    [class*="_chat-container_"] pre,
+    [class*="_chat-container_"] code {
+      overflow-x: auto !important;
+      white-space: pre-wrap !important;
+    }
+    `);
   } else if (/ai.dangbei.com/.test(location.href)) {
     console.log("dangbei ai");
     addCommonWideStyle("dangbei", true);
@@ -560,7 +682,50 @@
     addCommonWideStyle("wukong", true);
   } else if (/huggingface.co\/chat/.test(location.href)) {
     console.log("huggingface");
-    addCommonWideStyle("huggingface", true);
+    // huggingface.co/chat 全部 Tailwind 工具类，无 chat/input/message substring，
+    // 通用规则命中不到。布局：<nav> 260px 侧栏 (max-md:hidden, grid grid-cols-1
+    // grid-rows-[auto_1fr_auto] overflow-hidden *:w-[260px]) + 主面板
+    // (pointer-events-none relative flex min-h-0 min-w-0 svelte-11kuu6h)。
+    // 底部表单的最大宽度是 max-w-4xl (896px)。
+    GM_addStyle(`
+    /* 1. 主面板：撑满除侧栏外的可用宽度 */
+    .pointer-events-none.relative.flex.min-h-0.min-w-0.svelte-11kuu6h {
+      width: calc(100vw - 260px) !important;
+      max-width: min(calc(100vw - 40px), 2000px) !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    /* 2. 底部输入容器：去掉 max-w-3xl 限制 */
+    .pointer-events-none.absolute.inset-x-0.bottom-0.z-0.mx-auto.flex.w-full.max-w-3xl {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    /* 3. 输入表单与输入框 */
+    form.relative.flex.w-full.max-w-4xl {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+    textarea.scrollbar-custom {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    /* 4. 长内容换行 */
+    textarea, pre, code {
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+      white-space: pre-wrap !important;
+    }
+
+    /* 5. 防止侧栏被误伤：明确限制宽度 */
+    nav.grid.max-h-dvh.grid-cols-1.grid-rows-\\[auto_1fr_auto\\].overflow-hidden.max-md\\:hidden {
+      max-width: 260px !important;
+      width: 260px !important;
+      flex-shrink: 0 !important;
+    }
+    `);
   } else {
     console.log("chatgpt/claude");
 
