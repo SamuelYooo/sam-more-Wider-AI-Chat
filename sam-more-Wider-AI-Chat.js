@@ -2,7 +2,7 @@
 // @name         sam-more-Wider-AI-Chat
 // @name:zh-CN   更宽的AI对话窗口↔️
 // @namespace    sam-more-Wider-AI-Chat
-// @version      0.0.2
+// @version      0.0.3
 // @description  Make the AI chat dialog window wider for ChatGPT/Claude/Kimi/Tongyi/Qwen/ChatGLM/Tiangong/Deepseek/Gemini/Tencent Yuanbao/grok/Doubao/LongCat/Minimax/Baidu/Dangbei/Stepfun/Wenxiaobai/Xiaoyi/HuggingFace/Wukong
 // @description:zh-CN 使 ChatGPT/Claude/Kimi/通义/千问/智谱GLM/天工/Deepseek/Gemini/腾讯元宝/grok/豆包/美团龙猫/Minimax/文心一言/当贝AI/阶跃/文小白/华为小艺/HuggingFace/小悟空 中的AI对话窗口更宽。* 特别优化极光新标签页网站盒子
 // @author       SamuelYooo
@@ -612,34 +612,30 @@
     // 强拉到全宽，导致主面板被挤窄、页面变形。这里单独写规则，只放宽右侧
     // 主面板与输入区，绝不动 html/body/侧栏。
     GM_addStyle(`
-    /* 1. 整个聊天主面板（右侧）：填满除侧栏外的可用宽度 */
-    [class*="_chat-container-wrapper_"] {
-      width: calc(100vw - 200px) !important;
-      max-width: min(calc(100vw - 40px), 2000px) !important;
-      min-width: 0 !important;
-      box-sizing: border-box !important;
-    }
-
-    /* 2. 内部内容层也放宽到容器宽度 */
-    [class*="_chat-container-main-wrapper_"] {
+    /* 1. 主面板内部各层：撑满除侧栏外的可用宽度，保留父级 flex 居中 */
+    [class*="_chat-container-main-wrapper_"],
+    [class*="_new-page_"],
+    [class*="_new-home_"] {
       width: 100% !important;
       max-width: 100% !important;
       min-width: 0 !important;
       box-sizing: border-box !important;
     }
 
-    /* 3. 输入区与输入内框 */
+    /* 2. 输入区：适度加宽但设上限并居中，避免被拉成全屏长条 */
     [class*="_new-input-wrapper_"],
     .chat-input-home,
     .chat-input-background,
     .input-root {
       width: 100% !important;
-      max-width: 100% !important;
+      max-width: 1000px !important;
       min-width: 0 !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
       box-sizing: border-box !important;
     }
 
-    /* 4. 输入框内编辑区域 */
+    /* 3. 输入框内编辑区域随容器宽度 */
     .chat-input-home textarea,
     .chat-input-home [contenteditable="true"],
     .chat-input-home .ProseMirror {
@@ -647,7 +643,16 @@
       width: 100% !important;
     }
 
-    /* 5. 消息与 markdown 内容：只放开换行，不强制宽度（容器已撑满） */
+    /* 4. 对话内容区（消息列表）：加宽并居中 */
+    [class*="_chat-list_"],
+    [class*="_message-list_"],
+    [class*="_dialog-content_"] {
+      max-width: 1000px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+
+    /* 5. 消息与 markdown 内容：只放开换行，不强制宽度 */
     [class*="_chat-container_"] pre,
     [class*="_chat-container_"] code,
     [class*="_chat-container_"] [class*="message"],

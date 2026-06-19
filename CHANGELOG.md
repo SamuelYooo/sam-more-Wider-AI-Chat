@@ -2,6 +2,10 @@
 
 本项目的变更记录维护在此文件中。
 
+## 0.0.3 - 2026-06-19
+
+- 优化 chat.baidu.com 输入框：0.0.2 用 `width: calc(100vw - 200px)` + `width: 100%` 强制撑满主面板，宽屏下输入框被拉成全屏长条、且 flex 溢出把侧栏顶出视口。改为不强制主面板宽度（交给原 flex 布局），输入区与对话内容设 `max-width: 1000px` 并 `margin: auto` 居中，既加宽又不拉长，侧栏完整保留。
+
 ## 0.0.2 - 2026-06-18
 
 - 修复 chat.baidu.com 页面变形：原 `addCommonWideStyle` 中 `[class*="chat"]` / `[class*="input"]` 会把左侧侧栏（chat-aside-container, ~200px）和顶栏 logo 强拉到全宽，导致右侧主面板被挤窄。改为只针对 `[class*="_chat-container-wrapper_"]` 主面板、其内部 `main-wrapper`、输入区与消息内容生效，不再触碰 html/body/侧栏。
