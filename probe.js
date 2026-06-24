@@ -23,21 +23,20 @@ const TARGETS = [
     'baidu',
     'https://chat.baidu.com/',
     `
-    [class*="_chat-container-wrapper_"] {
-      width: calc(100vw - 200px) !important;
-      max-width: min(calc(100vw - 40px), 2000px) !important;
-      min-width: 0 !important;
-      box-sizing: border-box !important;
-    }
-    [class*="_chat-container-main-wrapper_"] {
+    [class*="_chat-container-main-wrapper_"], [class*="_new-page_"], [class*="_new-home_"] {
       width: 100% !important;
       max-width: 100% !important;
       min-width: 0 !important;
       box-sizing: border-box !important;
     }
     [class*="_new-input-wrapper_"], .chat-input-home, .chat-input-background, .input-root {
-      width: 100% !important; max-width: 100% !important; min-width: 0 !important;
+      width: 100% !important; max-width: 1000px !important; min-width: 0 !important;
+      margin-left: auto !important; margin-right: auto !important;
       box-sizing: border-box !important;
+    }
+    [class*="_chat-list_"], [class*="_message-list_"], [class*="_dialog-content_"] {
+      max-width: 1000px !important;
+      margin-left: auto !important; margin-right: auto !important;
     }
     [class*="_chat-container_"] pre, [class*="_chat-container_"] code,
     [class*="_chat-container_"] [class*="message"], [class*="_chat-container_"] [class*="markdown"],
@@ -59,7 +58,7 @@ const TARGETS = [
       box-sizing: border-box !important;
     }
     .relative.flex.h-full.min-w-0.flex-1.flex-col,
-    .relative.h-full.overflow-y-auto.\[scrollbar-gutter\\:stable\] {
+    .relative.h-full.overflow-y-auto.\\[scrollbar-gutter\\:stable\\] {
       width: 100% !important;
       max-width: 100% !important;
       min-width: 0 !important;
@@ -88,33 +87,25 @@ const TARGETS = [
     'longcat',
     'https://longcat.chat/',
     `
-    :root { --longcat-dynamic-width: min(calc(100vw - 40px), 2000px) !important;
-            --longcat-horizontal-gutter: clamp(16px, 3vw, 40px) !important; }
-    html, body { width: 100% !important; min-width: 0 !important; }
-    main, main > div, #root, #app,
-    div:has(> textarea), div:has(> div > textarea), div:has(> [contenteditable="true"]),
-    [class*="chat"], [class*="conversation"], [class*="message-list"], [class*="input"] {
-      width: min(calc(100% - (var(--longcat-horizontal-gutter) * 2)), var(--longcat-dynamic-width)) !important;
+    :root { --longcat-dynamic-width: min(calc(100vw - 80px), 1400px) !important; }
+    .v-app-container, .app-hide-menus-content, .app-menus-content, .app-page-content { min-width: 0 !important; }
+    .v-chat-home .chat-home-content, .v-chat-home .chat-input-container,
+    .v-message-list, .v-agent-message-list, .message-list, .v-agent-share-message-list, .page-footer {
+      width: min(100%, var(--longcat-dynamic-width)) !important;
       max-width: var(--longcat-dynamic-width) !important;
       min-width: 0 !important;
       box-sizing: border-box !important;
+      margin-left: auto !important; margin-right: auto !important;
     }
-    main, main > div, #root, #app,
-    [class*="chat"], [class*="conversation"], [class*="message-list"], [class*="input"] {
-      margin-inline: auto !important;
+    .chat-input-footer, .v-chat-home .chat-welcome-container, .v-chat-user-message, .v-agent-chat-user-message, .mt-markdown-body {
+      max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important;
     }
-    textarea, [contenteditable="true"], .ProseMirror { max-width: 100% !important; width: 100% !important; }
-    main article, main [class*="message"], main [class*="markdown"], main [class*="answer"], main [class*="content"],
-    #root [class*="message"], #root [class*="markdown"], #root [class*="answer"], #root [class*="content"] {
-      width: min(calc(100% - (var(--longcat-horizontal-gutter) * 2)), var(--longcat-dynamic-width)) !important;
-      max-width: var(--longcat-dynamic-width) !important;
-      min-width: 0 !important;
-      overflow-wrap: anywhere !important; word-break: break-word !important;
+    .v-chat-user-message .user-message, .v-agent-chat-user-message .user-message { max-width: 88% !important; }
+    .v-chat-user-message .user-message .user-text, .v-agent-chat-user-message .user-message .user-text,
+    .mt-markdown-body, .mt-markdown-body pre, .mt-markdown-body code, .mt-markdown-body table {
+      max-width: 100% !important; overflow-wrap: anywhere !important; word-break: break-word !important;
     }
-    main pre, main code, #root pre, #root code {
-      max-width: 100% !important; overflow-x: auto !important; white-space: pre-wrap !important;
-    }
-    #root, #app, [data-testid="root"], [class*="layout"], [class*="container"] { min-width: 0 !important; }
+    .mt-markdown-body pre, .mt-markdown-body code, .mt-markdown-body table { overflow-x: auto !important; }
     `
   ],
   [
@@ -266,34 +257,58 @@ const TARGETS = [
     'huggingface',
     'https://huggingface.co/chat/',
     `
-    :root { --huggingface-dynamic-width: min(calc(100vw - 40px), 2000px) !important;
-            --huggingface-horizontal-gutter: clamp(16px, 3vw, 40px) !important; }
-    html, body { width: 100% !important; min-width: 0 !important; }
-    main, main > div, #root, #app,
-    div:has(> textarea), div:has(> div > textarea), div:has(> [contenteditable="true"]),
-    [class*="chat"], [class*="conversation"], [class*="message-list"], [class*="input"] {
-      width: min(calc(100% - (var(--huggingface-horizontal-gutter) * 2)), var(--huggingface-dynamic-width)) !important;
-      max-width: var(--huggingface-dynamic-width) !important;
+    .pointer-events-none.relative.flex.min-h-0.min-w-0.svelte-11kuu6h {
+      width: calc(100vw - 260px) !important;
+      max-width: min(calc(100vw - 40px), 2000px) !important;
       min-width: 0 !important;
       box-sizing: border-box !important;
     }
-    textarea, [contenteditable="true"], .ProseMirror { max-width: 100% !important; width: 100% !important; }
-    main article, main [class*="message"], main [class*="markdown"], main [class*="answer"], main [class*="content"],
-    #root [class*="message"], #root [class*="markdown"], #root [class*="answer"], #root [class*="content"] {
-      width: min(calc(100% - (var(--huggingface-horizontal-gutter) * 2)), var(--huggingface-dynamic-width)) !important;
-      max-width: var(--huggingface-dynamic-width) !important;
-      min-width: 0 !important;
-      overflow-wrap: anywhere !important; word-break: break-word !important;
+    .pointer-events-none.absolute.inset-x-0.bottom-0.z-0.mx-auto.flex.w-full.max-w-3xl {
+      max-width: 100% !important;
+      width: 100% !important;
     }
-    main pre, main code, #root pre, #root code {
-      max-width: 100% !important; overflow-x: auto !important; white-space: pre-wrap !important;
+    form.relative.flex.w-full.max-w-4xl {
+      max-width: 100% !important;
+      width: 100% !important;
     }
-    #root, #app, [data-testid="root"], [class*="layout"], [class*="container"] { min-width: 0 !important; }
+    textarea.scrollbar-custom {
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+    textarea, pre, code {
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+      white-space: pre-wrap !important;
+    }
+    nav.grid.max-h-dvh.grid-cols-1.grid-rows-\[auto_1fr_auto\].overflow-hidden.max-md\:hidden {
+      max-width: 260px !important;
+      width: 260px !important;
+      flex-shrink: 0 !important;
+    }
     `
   ]
 ];
 
 const REGRESSION_TAGS = ['sidebar', 'side-bar', 'sider', 'aside', 'header', 'menu', 'nav', 'logo', 'tab-', 'history', 'sidebar', 'user-info', 'toolbar'];
+
+const EXTRA_PROBE_SELECTORS = {
+  minimax: [
+    '.relative.flex.min-h-0.min-w-0.flex-1.flex-col',
+    '.relative.flex.h-full.min-w-0.flex-1.flex-col',
+    '.relative.h-full.overflow-y-auto.\\[scrollbar-gutter\\:stable\\]',
+    '.flex.w-full.relative.z-\\[2\\].max-w-\\[768px\\]',
+    '.tiptap.ProseMirror.rich-text-editor',
+    '.absolute.inset-y-0.left-0.z-\\[70\\].flex-shrink-0',
+    '.flex.flex-col.bg-bg_grouped_secondary.overflow-hidden.z-50.relative.select-none'
+  ],
+  huggingface: [
+    '.pointer-events-none.relative.flex.min-h-0.min-w-0.svelte-11kuu6h',
+    '.pointer-events-none.absolute.inset-x-0.bottom-0.z-0.mx-auto.flex.w-full.max-w-3xl',
+    'form.relative.flex.w-full.max-w-4xl',
+    'textarea.scrollbar-custom',
+    'nav.grid.max-h-dvh'
+  ]
+};
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -303,52 +318,65 @@ const REGRESSION_TAGS = ['sidebar', 'side-bar', 'sider', 'aside', 'header', 'men
 
   for (const [label, url, css] of TARGETS) {
     const verdict = { label, url, ok: true, viewport: { w: 1366, h: 900 }, regressions: [], changed: 0, total: 0, error: null };
+    const explicitSelectors = EXTRA_PROBE_SELECTORS[label] || [];
     try {
       await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
       // Let SPA mount
       await page.waitForTimeout(2500);
 
-      const before = await page.evaluate(() => {
+      const before = await page.evaluate((extraSelectors) => {
         const SUB = ['chat', 'conversation', 'message', 'input', 'list', 'header', 'sidebar', 'menu', 'sider', 'nav', 'toolbar', 'aside', 'logo'];
-        const out = [];
+        const elements = new Set();
         document.querySelectorAll('*').forEach(el => {
           if (!(el instanceof HTMLElement)) return;
           const cls = (el.className && el.className.toString) ? el.className.toString() : '';
-          if (!cls) return;
-          if (!SUB.some(s => cls.includes(s))) return;
+          if (cls && SUB.some(s => cls.includes(s))) elements.add(el);
+        });
+        extraSelectors.forEach(sel => document.querySelectorAll(sel).forEach(el => {
+          if (el instanceof HTMLElement) elements.add(el);
+        }));
+        const out = [];
+        elements.forEach(el => {
+          const cls = (el.className && el.className.toString) ? el.className.toString() : '';
           const r = el.getBoundingClientRect();
           if (r.width === 0 && r.height === 0) return;
           out.push({
             tag: el.tagName,
-            cls: cls.slice(0, 90),
+            cls: (cls || el.id || el.tagName).slice(0, 90),
             x: Math.round(r.x), y: Math.round(r.y),
             w: Math.round(r.width), h: Math.round(r.height)
           });
         });
         return out;
-      });
+      }, explicitSelectors);
 
       await page.addStyleTag({ content: css });
 
-      const after = await page.evaluate(() => {
+      const after = await page.evaluate((extraSelectors) => {
         const SUB = ['chat', 'conversation', 'message', 'input', 'list', 'header', 'sidebar', 'menu', 'sider', 'nav', 'toolbar', 'aside', 'logo'];
-        const out = [];
+        const elements = new Set();
         document.querySelectorAll('*').forEach(el => {
           if (!(el instanceof HTMLElement)) return;
           const cls = (el.className && el.className.toString) ? el.className.toString() : '';
-          if (!cls) return;
-          if (!SUB.some(s => cls.includes(s))) return;
+          if (cls && SUB.some(s => cls.includes(s))) elements.add(el);
+        });
+        extraSelectors.forEach(sel => document.querySelectorAll(sel).forEach(el => {
+          if (el instanceof HTMLElement) elements.add(el);
+        }));
+        const out = [];
+        elements.forEach(el => {
+          const cls = (el.className && el.className.toString) ? el.className.toString() : '';
           const r = el.getBoundingClientRect();
           if (r.width === 0 && r.height === 0) return;
           out.push({
             tag: el.tagName,
-            cls: cls.slice(0, 90),
+            cls: (cls || el.id || el.tagName).slice(0, 90),
             x: Math.round(r.x), y: Math.round(r.y),
             w: Math.round(r.width), h: Math.round(r.height)
           });
         });
         return out;
-      });
+      }, explicitSelectors);
 
       // Build a key map
       const beforeMap = new Map();
@@ -379,6 +407,9 @@ const REGRESSION_TAGS = ['sidebar', 'side-bar', 'sider', 'aside', 'header', 'men
       }
       verdict.total = before.length;
       verdict.changed = changed;
+      if (before.length === 0) {
+        regressions.push({ tag: 'PROBE', cls: 'no-elements-found', before: { x: 0, w: 0 }, after: { x: 0, w: 0 }, reason: 'no-elements-found' });
+      }
       verdict.regressions = regressions;
       verdict.ok = regressions.length === 0;
     } catch (e) {
