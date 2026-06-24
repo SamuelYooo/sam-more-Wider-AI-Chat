@@ -2,7 +2,7 @@
 // @name         sam-more-Wider-AI-Chat
 // @name:zh-CN   更宽的AI对话窗口↔️
 // @namespace    sam-more-Wider-AI-Chat
-// @version      0.0.3
+// @version      0.0.4
 // @description  Make the AI chat dialog window wider for ChatGPT/Claude/Kimi/Tongyi/Qwen/ChatGLM/Tiangong/Deepseek/Gemini/Tencent Yuanbao/grok/Doubao/LongCat/Minimax/Baidu/Dangbei/Stepfun/Wenxiaobai/Xiaoyi/HuggingFace/Wukong
 // @description:zh-CN 使 ChatGPT/Claude/Kimi/通义/千问/智谱GLM/天工/Deepseek/Gemini/腾讯元宝/grok/豆包/美团龙猫/Minimax/文心一言/当贝AI/阶跃/文小白/华为小艺/HuggingFace/小悟空 中的AI对话窗口更宽。* 特别优化极光新标签页网站盒子
 // @author       SamuelYooo
@@ -277,11 +277,22 @@
     main > div,
     #root,
     #app,
-    [class*="chat"],
-    [class*="conversation"],
+    [class*="chat-panel"],
+    [class*="chat-container"],
+    [class*="chat-main"],
+    [class*="chat-body"],
+    [class*="chat-content"],
+    [class*="chat-window"],
+    [class*="conversation-list"],
+    [class*="conversation-container"],
+    [class*="conversation-main"],
     [class*="message-list"],
-    [class*="input"] {
+    [class*="chat-input"],
+    [class*="message-input"],
+    [class*="chat-editor"] {
       max-width: var(--qwen-dynamic-width) !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
     }
 
     textarea,
@@ -317,20 +328,19 @@
   } else if ( /www.tiangong.cn/.test(location.href) ) {
     console.log("tiangong");
     GM_addStyle(`
-    #app > div > div > main > div.overflow-y-scroll.w-full > div.search-content.relative.flex.w-full.flex-row.justify-center {
-      max-width:  calc(100% - 100px);
-      --search-max-width: calc(100% - 100px);
-    }
-    #app > div > div > main > div.overflow-y-scroll.w-full > div.search-content.relative.flex.w-full.flex-row.justify-center > label.w-full.cursor-default.select-auto {
-      max-width: calc(100% - 100px);
-      --search-max-width: calc(100% - 100px);
-    }
-    label.w-full {
-      max-width: calc(100% - 100px);
-      --search-max-width: calc(100% - 100px);
-    }
     :root {
-      --search-max-width: calc(100% - 100px);
+      --tiangong-dynamic-width: min(calc(100vw - 80px), 1600px) !important;
+      --search-max-width: var(--tiangong-dynamic-width) !important;
+    }
+
+    #app > div > div > main > div.overflow-y-scroll.w-full > div.search-content.relative.flex.w-full.flex-row.justify-center,
+    #app > div > div > main > div.overflow-y-scroll.w-full > div.search-content.relative.flex.w-full.flex-row.justify-center > label.w-full.cursor-default.select-auto,
+    main .search-content,
+    main label.w-full {
+      width: min(100%, var(--tiangong-dynamic-width)) !important;
+      max-width: var(--tiangong-dynamic-width) !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
     }`);
   } else if (/chatglm.cn/.test(location.href)) {
     console.log("chatglm");
@@ -352,11 +362,22 @@
     div:has(> textarea),
     div:has(> div > textarea),
     div:has(> [contenteditable="true"]),
-    [class*="chat"],
-    [class*="conversation"],
+    [class*="chat-panel"],
+    [class*="chat-container"],
+    [class*="chat-main"],
+    [class*="chat-body"],
+    [class*="chat-content"],
+    [class*="chat-window"],
+    [class*="conversation-list"],
+    [class*="conversation-container"],
+    [class*="conversation-main"],
     [class*="message-list"],
-    [class*="input"] {
+    [class*="chat-input"],
+    [class*="message-input"],
+    [class*="chat-editor"] {
       max-width: var(--chatglm-dynamic-width) !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
     }
 
     textarea,
@@ -388,14 +409,21 @@
   } else if (/gemini.google.com/.test(location.href)) {
     console.log("gemini");
     GM_addStyle(`
-    #chat-history > infinite-scroller > div {
-      max-width: calc(100% - 20px);
+    :root {
+      --gemini-dynamic-width: min(calc(100vw - 80px), 1600px) !important;
     }
-    #app-root > main > side-navigation-v2 > bard-sidenav-container > bard-sidenav-content > div > div > div.content-container > chat-window > div.chat-container.ng-star-inserted > div.bottom-container.response-optimization.ng-star-inserted {
-      max-width: calc(100% - 20px);
-    }
-    #app-root > main > side-navigation-v2 > bard-sidenav-container > bard-sidenav-content > div > div > div.content-container > chat-window > div.chat-container.ng-star-inserted > div.bottom-container.response-optimization.ng-star-inserted > div.input-area-container.ng-star-inserted {
-      max-width: calc(100% - 20px);
+
+    #chat-history > infinite-scroller > div,
+    chat-window .chat-container,
+    chat-window .bottom-container,
+    chat-window .input-area-container,
+    main .content-container {
+      width: min(100%, var(--gemini-dynamic-width)) !important;
+      max-width: var(--gemini-dynamic-width) !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
     }`);
 
   } else if (/grok.com/.test(location.href)) {
@@ -411,7 +439,7 @@
     main div.flex.flex-col.items-center > div.flex.flex-col-reverse.items-center > form.bottom-0.w-full.items-center.justify-center > div.justify-center.w-full {
        max-width: var(--grok-dynamic-width) !important;
     }
-    .max-w-3xl  {
+    main .max-w-3xl  {
       width:95% !important;
       max-width:96% !important;
     }
@@ -426,11 +454,22 @@
     div:has(> textarea),
     div:has(> div > textarea),
     div:has(> [contenteditable="true"]),
-    [class*="chat"],
-    [class*="conversation"],
+    [class*="chat-panel"],
+    [class*="chat-container"],
+    [class*="chat-main"],
+    [class*="chat-body"],
+    [class*="chat-content"],
+    [class*="chat-window"],
+    [class*="conversation-list"],
+    [class*="conversation-container"],
+    [class*="conversation-main"],
     [class*="message-list"],
-    [class*="input"] {
+    [class*="chat-input"],
+    [class*="message-input"],
+    [class*="chat-editor"] {
       max-width: var(--grok-dynamic-width) !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
     }
     textarea,
     [contenteditable="true"],
@@ -464,11 +503,22 @@
 
     main,
     main > div,
-    [class*="chat"],
-    [class*="conversation"],
+    [class*="chat-panel"],
+    [class*="chat-container"],
+    [class*="chat-main"],
+    [class*="chat-body"],
+    [class*="chat-content"],
+    [class*="chat-window"],
+    [class*="conversation-list"],
+    [class*="conversation-container"],
+    [class*="conversation-main"],
     [class*="message-list"],
-    [class*="input"] {
+    [class*="chat-input"],
+    [class*="message-input"],
+    [class*="chat-editor"] {
       max-width: var(--yuanbao-dynamic-width) !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
     }
 
     textarea,
@@ -478,16 +528,16 @@
       width: 100% !important;
     }
 
-    [class*="message"],
-    [class*="markdown"],
-    [class*="answer"],
-    [class*="content"] {
+    main [class*="message"],
+    main [class*="markdown"],
+    main [class*="answer"],
+    main [class*="content"] {
       overflow-wrap: anywhere !important;
       word-break: break-word !important;
     }
 
-    pre,
-    code {
+    main pre,
+    main code {
       max-width: 100% !important;
       overflow-x: auto !important;
       white-space: pre-wrap !important;
@@ -553,7 +603,69 @@
     `);
   } else if (/longcat.chat/.test(location.href)) {
     console.log("longcat");
-    addCommonWideStyle("longcat", true, { centerContent: true });
+    // LongCat 的首页、普通对话页、Agent 对话页分别在懒加载 CSS 中把
+    // 内容区/消息列表/底部输入栏限制为 800px（v-chat-home、v-message-list、
+    // v-agent-message-list、page-footer）。通用规则只能命中外层，无法覆盖这些
+    // scoped class，因此这里单独放宽核心聊天区域，同时不动左侧 slider-menus。
+    GM_addStyle(`
+    :root {
+      --longcat-dynamic-width: min(calc(100vw - 80px), 1400px) !important;
+    }
+
+    .v-app-container,
+    .app-hide-menus-content,
+    .app-menus-content,
+    .app-page-content {
+      min-width: 0 !important;
+    }
+
+    .v-chat-home .chat-home-content,
+    .v-chat-home .chat-input-container,
+    .v-message-list,
+    .v-agent-message-list,
+    .message-list,
+    .v-agent-share-message-list,
+    .page-footer {
+      width: min(100%, var(--longcat-dynamic-width)) !important;
+      max-width: var(--longcat-dynamic-width) !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+
+    .chat-input-footer,
+    .v-chat-home .chat-welcome-container,
+    .v-chat-user-message,
+    .v-agent-chat-user-message,
+    .mt-markdown-body {
+      max-width: 100% !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    .v-chat-user-message .user-message,
+    .v-agent-chat-user-message .user-message {
+      max-width: 88% !important;
+    }
+
+    .v-chat-user-message .user-message .user-text,
+    .v-agent-chat-user-message .user-message .user-text,
+    .mt-markdown-body,
+    .mt-markdown-body pre,
+    .mt-markdown-body code,
+    .mt-markdown-body table {
+      max-width: 100% !important;
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+    }
+
+    .mt-markdown-body pre,
+    .mt-markdown-body code,
+    .mt-markdown-body table {
+      overflow-x: auto !important;
+    }
+    `);
   } else if (/agent.minimaxi.com/.test(location.href)) {
     console.log("minimax");
     // minimax (agent.minimaxi.com) 全部用 Tailwind 工具类，没有任何
@@ -571,7 +683,7 @@
       box-sizing: border-box !important;
     }
     .relative.flex.h-full.min-w-0.flex-1.flex-col,
-    .relative.h-full.overflow-y-auto.\[scrollbar-gutter\\:stable\] {
+    .relative.h-full.overflow-y-auto.\\[scrollbar-gutter\\:stable\\] {
       width: 100% !important;
       max-width: 100% !important;
       min-width: 0 !important;
@@ -735,16 +847,25 @@
     console.log("chatgpt/claude");
 
     const chatWiderStyle = `
-    .xl\\:max-w-\\[48rem\\] {
-      width:95% !important;
-      max-width:96% !important;
+    :root {
+      --default-chat-dynamic-width: min(calc(100vw - 80px), 1600px) !important;
     }
-    div.mx-auto.md:max-w-3xl {
-      max-width: calc(100% - 10px);
+
+    main .xl\\:max-w-\\[48rem\\],
+    main .max-w-2xl,
+    main .max-w-3xl,
+    main .max-w-4xl,
+    main .max-w-5xl,
+    main div.mx-auto.md\\:max-w-3xl,
+    main div.mx-auto.flex,
+    main form,
+    main div.composer-parent {
+      width: min(100%, var(--default-chat-dynamic-width)) !important;
+      max-width: var(--default-chat-dynamic-width) !important;
+      min-width: 0 !important;
+      box-sizing: border-box !important;
     }
-    div.mx-auto.flex {
-      max-width: calc(100% - 10px);
-    }
+
     div.ProseMirror.break-words.ProseMirror-focused {
       max-width:100%;
     }

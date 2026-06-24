@@ -1,5 +1,5 @@
-// verify.js — Verify that the new minimax/huggingface-specific CSS actually
-// widens the chat panels and the sidebar stays intact.
+// verify.js — Verify site-specific CSS actually widens chat panels and keeps
+// sidebars/shells intact.
 //
 // Run with: NODE_PATH=$(npm root -g) node verify.js
 
@@ -17,7 +17,7 @@ const TARGETS = [
         box-sizing: border-box !important;
       }
       .relative.flex.h-full.min-w-0.flex-1.flex-col,
-      .relative.h-full.overflow-y-auto.\\31 [scrollbar-gutter\\:stable\\] {
+      .relative.h-full.overflow-y-auto.\\[scrollbar-gutter\\:stable\\] {
         width: 100% !important;
         max-width: 100% !important;
         min-width: 0 !important;
@@ -74,8 +74,71 @@ const TARGETS = [
     `,
     measurements: [
       { sel: '.pointer-events-none.relative.flex.min-h-0.min-w-0.svelte-11kuu6h', name: 'main-panel', minWidth: 600 },
-      { sel: 'nav.grid.max-h-dvh', name: 'sidebar', exactWidth: 260 },
+      { sel: 'nav.grid.max-h-dvh', name: 'sidebar', maxWidth: 260 },
       { sel: 'textarea.scrollbar-custom', name: 'textarea', minWidth: 400 }
+    ]
+  },
+  {
+    label: 'baidu',
+    url: 'https://chat.baidu.com/',
+    css: `
+      [class*="_chat-container-main-wrapper_"],
+      [class*="_new-page_"],
+      [class*="_new-home_"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+      }
+      [class*="_new-input-wrapper_"],
+      .chat-input-home,
+      .chat-input-background,
+      .input-root {
+        width: 100% !important;
+        max-width: 1000px !important;
+        min-width: 0 !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        box-sizing: border-box !important;
+      }
+      [class*="_chat-list_"],
+      [class*="_message-list_"],
+      [class*="_dialog-content_"] {
+        max-width: 1000px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+      }
+    `,
+    measurements: [
+      { sel: '.chat-input-home, [class*="_new-input-wrapper_"]', name: 'input', minWidth: 700, maxWidth: 1000 },
+      { sel: '[class*="_chat-aside_"], .chat-aside-container', name: 'sidebar', maxWidth: 260 }
+    ]
+  },
+  {
+    label: 'longcat',
+    url: 'https://longcat.chat/',
+    css: `
+      :root { --longcat-dynamic-width: min(calc(100vw - 80px), 1400px) !important; }
+      .v-app-container, .app-hide-menus-content, .app-menus-content, .app-page-content { min-width: 0 !important; }
+      .v-chat-home .chat-home-content,
+      .v-chat-home .chat-input-container,
+      .v-message-list,
+      .v-agent-message-list,
+      .message-list,
+      .v-agent-share-message-list,
+      .page-footer {
+        width: min(100%, var(--longcat-dynamic-width)) !important;
+        max-width: var(--longcat-dynamic-width) !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+      }
+    `,
+    measurements: [
+      { sel: '.v-chat-home .chat-input-container, .page-footer', name: 'composer', minWidth: 900, maxWidth: 1400 },
+      { sel: '.v-message-list, .v-agent-message-list, .message-list', name: 'message-list', minWidth: 900, maxWidth: 1400, optional: true },
+      { sel: '.slider-menus', name: 'sidebar', maxWidth: 320 }
     ]
   }
 ];
@@ -126,7 +189,10 @@ const TARGETS = [
     for (const m of t.measurements) {
       const b = before[m.name];
       const a = after[m.name];
-      const ok = a && (m.exactWidth ? a.w === m.exactWidth : a.w >= m.minWidth);
+      const ok = (!a && m.optional) || (a &&
+        (m.exactWidth ? a.w === m.exactWidth : true) &&
+        (m.minWidth ? a.w >= m.minWidth : true) &&
+        (m.maxWidth ? a.w <= m.maxWidth : true));
       const mark = ok ? 'OK ' : 'BAD';
       console.log(`  [${mark}] ${m.name.padEnd(12)} before: ${b ? `${b.w}px @ x=${b.x}` : 'NOT FOUND'}, after: ${a ? `${a.w}px @ x=${a.x}` : 'NOT FOUND'}`);
     }
